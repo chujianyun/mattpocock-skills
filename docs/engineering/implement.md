@@ -33,11 +33,11 @@ If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets), [se
 
 The run moves from implementation to acceptance, then review:
 
-1. Read the agreed work and record a fixed review base. When given a ticket reference, fetch it from the configured tracker and state its title before starting; ask if the reference is ambiguous.
+1. Read the agreed work (the ticket and its spec, if it has one) and record a fixed review base. When given a ticket reference, fetch it (and its spec, if any) from the configured tracker and state its title before starting; ask if the reference is ambiguous.
 2. Drive [tdd](https://aihero.dev/skills-tdd), typecheck and run focused tests while building.
 3. Run the applicable full suite, then use E2E acceptance for affected HTTP, web or native behavior and user-visible fixes.
 4. Commit a local checkpoint so code review can see the implementation and acceptance fixes.
-5. Review, address findings, rerun affected checks, and commit remaining changes. Behavior changes after review trigger acceptance retests in the same report.
+5. Review all commits made in this session, address findings, rerun affected checks, and commit remaining changes on top. Behavior changes after review trigger acceptance retests in the same report.
 
 | Change | Acceptance scope |
 | --- | --- |
@@ -47,7 +47,7 @@ The run moves from implementation to acceptance, then review:
 
 Acceptance and repair evidence stays in one report under `docs/test-reports/`. It does not expand to every platform the product supports. A blocked or failed required check prevents a completion claim even if the work has been committed.
 
-One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each ticket is self-contained, so you can discard the previous ticket's context.
+One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
 ## Pre-agreed seams
 
@@ -69,11 +69,9 @@ Not with `/implement`: one invocation, one ticket. For a whole spec in one run, 
 
 Not built in. It makes local checkpoint and final commits on the current branch. Automated acceptance now happens before review, but a local commit does not replace the user's release decision. There is no configuration flag and no PR mode. People override it in the invocation ("commit to a branch and open a PR") or by editing their local copy of the skill. When the agent does write the PR, [pr](https://aihero.dev/skills-pr) shapes its body.
 
-**`code-review` says it cannot see my changes.**
+**Can I keep the review out of the run?**
 
-`code-review` reviews `git diff <fixed-point>...HEAD`, which excludes staged and working-tree changes. `implement` now records the starting commit and makes a local checkpoint before invoking review, so the diff includes the implementation and acceptance fixes. It commits later review fixes after focused verification. An empty diff still needs investigation; it is not evidence that the changes passed review.
-
-Separately, some people do not want the review inside the run at all, because an agent reviewing the code it just wrote is biased toward its own solution. Running [code-review](https://aihero.dev/skills-code-review) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its two axes in separate sub-agents.
+Yes. Some people do not want it there, because an agent reviewing the code it just wrote is biased toward its own solution. Running [code-review](https://aihero.dev/skills-code-review) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its two axes in separate sub-agents.
 
 **One ticket burned 150k tokens. Am I using it wrong?**
 
@@ -81,7 +79,7 @@ Probably not. The ticket is more likely too big. A run does codebase exploration
 
 **`/implement #2` in a fresh session worked on something completely unrelated.**
 
-The agent resolved `#2` against another numbered list in context, such as a todo file or checklist, rather than the configured tracker. `implement` now fetches a passed reference from the issue tracker and states its title before starting, and asks when the reference is ambiguous. Check that title matches the ticket you meant; passing the issue URL or `owner/repo#2` removes the ambiguity entirely.
+The agent resolved `#2` against another numbered list in context, such as a todo file or checklist, rather than the configured tracker. `implement` now fetches a passed reference (and its spec, if any) from the issue tracker, states the ticket's title before starting, and asks when the reference is ambiguous. Check that title matches the ticket you meant; passing the issue URL or `owner/repo#2` removes the ambiguity entirely.
 
 ## It's working if
 

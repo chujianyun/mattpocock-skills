@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec, tickets or agreed conversation plan. Preserve that scope and its acceptance criteria. Record the starting commit as the review base unless the user supplied another fixed point; keep unrelated work out of task commits.
 
-If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
 Call the Skill tool with "tdd" where possible, at pre-agreed seams. Run typechecking and focused tests regularly, then the full applicable test suite once the implementation is ready.
 
@@ -26,8 +26,8 @@ A missing E2E skill, tool, device or credential is a verification blocker when a
 
 ## Review and finish
 
-Create a local checkpoint commit of the task changes so review can see them. Call the Skill tool with "code-review", passing the recorded base and spec/ticket or agreed plan; its committed diff must include the implementation and acceptance fixes.
+Create a local checkpoint commit of the task changes so review can see them. Call the Skill tool with "code-review" to review all commits made in this session, passing the recorded base and spec/ticket or agreed plan; the committed diff must include the implementation and acceptance fixes.
 
-Address in-scope findings, rerun affected checks, and call the Skill tool with "e2e-testing" again if review changes observable behavior or invalidates acceptance evidence. Pass the same report path and affected cases; keep prior failure evidence. Do focused verification of resolved findings rather than automatically restarting a full review loop. Commit remaining task changes.
+Address in-scope findings, rerun affected checks, and call the Skill tool with "e2e-testing" again if review changes observable behavior or invalidates acceptance evidence. Pass the same report path and affected cases; keep prior failure evidence. Do focused verification of resolved findings rather than automatically restarting a full review loop. Commit remaining task changes on top.
 
 Report the final revision, review status and report path, or why E2E was not applicable. Identify the tested revision and any later changes; do not imply an older passing run validates changed behavior. Required failed, blocked, skipped, unexecuted or unresolved flaky checks, or unresolved review findings, prevent a completion claim. Work may be saved in commits while acceptance remains incomplete. This flow does not automatically close tickets, push, publish reports or deploy.
