@@ -2,7 +2,7 @@
 
 `e2e-testing` verifies an implemented feature through its HTTP interfaces and actual web or native UI, repairs defects within the agreed scope, and writes one Markdown acceptance report. An overall pass requires observed business outcomes on every required target; a passing API, desktop browser or simulator cannot stand in for another target.
 
-The skill preserves existing test infrastructure. When none exists, it uses Supertest for HTTP, Playwright for web, and WebdriverIO with the appropriate Appium driver for native macOS, iOS and Android. Platform details load only when needed.
+The skill preserves existing test infrastructure. When none exists, it uses Supertest for HTTP, checks for the `ego-browser` skill before falling back to Playwright Test for desktop web (while still using Playwright for saved regression/CI suites, mobile web emulation, multi-browser matrices, or Electron), and uses WebdriverIO with the appropriate Appium driver for native macOS, iOS and Android. Platform details load only when needed.
 
 ## When to reach for it
 
@@ -27,7 +27,8 @@ Missing prerequisites produce a blocked target in the report. They do not preven
 | Target | Default when the project has no suitable tests |
 | --- | --- |
 | HTTP backend | Supertest with an existing Node test runner |
-| Desktop web and mobile web emulation | Playwright Test |
+| Desktop web | `ego-browser` skill when available; otherwise Playwright Test (also Playwright for saved regression/CI suites) |
+| Mobile web emulation | Playwright Test |
 | Electron on macOS | Playwright Electron, whose support is experimental |
 | Native macOS | WebdriverIO + Appium Mac2 |
 | Native iOS and physical-device Safari | WebdriverIO + Appium XCUITest |
@@ -44,6 +45,12 @@ The report lives in the tested project's `docs/test-reports/`, with local, relat
 Product defects enter the `diagnosing-bugs` repair loop when that skill is available. The caller's report is reused, so reproduction, repair and acceptance retesting stay together. When an implementation workflow calls this skill, it supplies the agreed criteria and required targets; review-triggered retests continue that report on the changed build. The caller owns commits, review and task close-out. A standalone bug-fix task still uses its own bugfix report. If the repair skill is unavailable, a small reproduction, diagnosis, repair and retest loop remains available here.
 
 ## Common questions
+
+**When does web testing use `ego-browser` versus Playwright?**
+
+- Existing project suite (Playwright, Cypress, or similar): reuse and extend it first instead of switching tools.
+- No existing suite and `ego-browser` skill available: prefer `ego-browser` for lightweight real-browser desktop web acceptance, while isolating test state and leaving personal browser profile data untouched.
+- Playwright Test: use when `ego-browser` is unavailable, or when the task needs committed regression/CI scripts, mobile web emulation, multi-browser compatibility matrices, strict worker isolation, or Electron (`_electron`) testing.
 
 **The API tests pass. Why is the feature still incomplete?**
 

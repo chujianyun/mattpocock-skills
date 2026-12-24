@@ -5,7 +5,7 @@ description: Verify implemented features through HTTP APIs, web browsers, and ma
 
 # E2E Testing
 
-**Acceptance** means an observed business outcome on the declared targets. A working API does not prove the UI exists; a browser preview does not prove the packaged app works. Deliver repeatable tests and one evidence-backed report, including when execution is blocked.
+**Acceptance** means an observed business outcome on the declared targets. A working API does not prove the UI exists; a browser preview does not prove the packaged app works. Deliver repeatable tests or verified browser acceptance runs and one evidence-backed report, including when execution is blocked.
 
 When called by an implementation workflow, reuse its agreed criteria, affected targets and existing report path. Return acceptance results and repair evidence to the caller; it owns code review, commits and task close-out. Review-triggered retests continue the same report on the changed build. Do not call the implementation workflow back.
 
@@ -28,11 +28,14 @@ When no suitable infrastructure exists, use these defaults. Load only the releva
 | Target | Default | Read |
 | --- | --- | --- |
 | HTTP backend | Supertest with the existing Node test runner | [API testing](references/api-testing.md) |
-| Desktop web or mobile web emulation | Playwright Test | [Browser testing](references/browser-testing.md) |
+| Desktop web | `ego-browser` skill when available; otherwise Playwright Test (also use Playwright for saved regression/CI suites) | [Browser testing](references/browser-testing.md) |
+| Mobile web emulation | Playwright Test | Browser testing |
 | Electron on macOS | Playwright Electron (experimental) | Browser testing and [macOS testing](references/macos-testing.md) |
 | Native macOS | WebdriverIO + Appium Mac2 | macOS testing |
 | Native iOS or real-device Safari | WebdriverIO + Appium XCUITest | [iOS testing](references/ios-testing.md) |
 | Native Android or real-device Chrome | WebdriverIO + Appium UiAutomator2 | [Android testing](references/android-testing.md) |
+
+When no suitable web E2E suite exists in the project, check whether the `ego-browser` skill is available and ready before installing Playwright. Prefer `ego-browser` for real-browser desktop web acceptance, exploratory verification, or flows that need a real browser context, while strictly isolating test state and never clearing the user's personal browser profile cookies, cache, storage, or unrelated tabs. Use Playwright Test when `ego-browser` is unavailable, when the task requires committed repeatable regression tests or CI integration, or when mobile web emulation, multi-browser matrices, strict worker isolation, or Electron (`_electron`) is required.
 
 Supertest checks HTTP, not a native client. Skip it when the feature has no HTTP boundary. React Native, Flutter and Tauri follow their actual runtime platform and accessible controls, not their development preview. Browser emulation, native simulators/emulators and physical devices are distinct targets.
 
@@ -46,7 +49,7 @@ At this point, read [the report template](references/test-report-template.md), s
 
 ## 3. Exercise real behavior
 
-Write and run one case at a time. Use existing package-manager and runner conventions. Keep tests in the target project, not this skill's directory.
+Write and run one case at a time. Use existing package-manager and runner conventions. Keep tests in the target project, not this skill's directory. When running interactive acceptance through `ego-browser` instead of a saved test file, still execute each mapped case against the real route, verify visible outcomes and persistence, and record reproducible steps, command outputs, console/network findings, and screenshots in the report.
 
 - Assert business outcomes through public interfaces. Expected values come from requirements or independent examples, not a copy of the implementation.
 - Exercise the real user route or installed app. Where persistence matters, read back through the public API, reload the page or relaunch the app without resetting its data.
